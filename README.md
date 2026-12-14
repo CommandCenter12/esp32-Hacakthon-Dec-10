@@ -82,7 +82,33 @@ It runs on a custom carrier PCB with an ESP32-S3, a LiPo charger (IP5306), a WS2
 | Battery Sense (`BAT_PIN`) | GPIO 1 | Voltage divider R5/R6 (ratio 2:1) |
 | USB Sense (`USB_PIN`) | GPIO 2 | USB 5 V divider R7/R8 (ratio 2:1) |
 
----
+# Ticker
+
+Ticker is a small handheld device with a 4.0-inch touchscreen that shows stocks, news summaries, calendar events, and local weather. It runs on an ESP32-S3 and a custom PCB with a 6-digit PIN lock screen, a home menu, screen sleep timers, and a status LED.
+
+## Why I Made It
+
+I wanted a small desk and pocket screen that shows market moves, news, weather, and my schedule without pulling out my phone or opening another browser tab. Building it let me put together a custom PCB, a 3D printed case, Arduino code, and a local Python script in one project.
+
+## Schematic
+
+![Ticker Schematic](Hardware/schematic.png)
+
+## Bill of Materials (BOM)
+
+| No. | Qty | Designator | Part / Description | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | U1 | ESP32-S3 DevKitC-1 N16R8 | Using N16R8 instead of N8R8 |
+| 2 | 1 | Display | 4.0-inch ST7796S SPI TFT display | Already owned |
+| 3 | 1 | BAT1 | 3.7 V 2000mAh LiPo battery + shipping | 1 battery on AliExpress ($10.56 total) |
+| 4 | 1 | LED1 | Adafruit #1655 5050 RGB LED pack | Hand-soldered instead of LCSC C114586 |
+| 5 | 1 | U2 | 14-pin 2.54 mm display socket | Not assembled by JLCPCB, hand-soldered |
+| 6 | 1 | SW1 | Power slide switch | Not assembled by JLCPCB, hand-soldered |
+| 7 | 1 | PCB | Custom PCB ($41.64 + $31.20 shipping) | $72.84 before coupons |
+| 8 | 1 | Enclosure | PETG filament (1 spool) + .f3d / .step / .stl | 3D printed case and kickstand |
+| 9 | 1 | Hardware | M3 screws and standoffs | 4x M3x25 case, 2x M3x16 kickstand, M3x10 standoffs |
+
+
 
 ## Repository layout
 
@@ -103,6 +129,16 @@ demo/
 ---
 
 ## Setup
+
+## How you can do it
+
+1. Clone or download the repository (`CommandCenter12/esp32-Hacathon-Dec-10`).
+2. Open the firmware in `Firmware/` and add your `Firmware/secrets.h` file (ignored by Git).
+3. Run the local helper server from `Proxy/`:
+   ```bash
+   cd Proxy
+   python3 proxy.py
+---
 
 ### 1. Flash the device
 
