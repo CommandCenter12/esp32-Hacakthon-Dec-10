@@ -3,7 +3,7 @@ No.,Qty,Designator,Description,Value,Footprint,Manufacturer,Manufacturer Part,Su
 2,1,Display,"4.0"" 480x320 SPI TFT, ST7796S controller, XPT2046 touch, 14-pin header","4.0"" ST7796S",14-pin SPI module,Generic,,,,0.00,0.00,,Already owned
 3,1,BAT1,3.7 V 2000mAh LiPo battery (103450) with JST PH 2.0 plug,3.7V 2000mAh,JST PH 2.0 2-pin,KIPNO,103450,AliExpress,,2.55,2.55,,Check red wire (+) goes to pin 1 of CN1
 4,1,Shipping,AliExpress shipping for battery,,,,,AliExpress,,8.01,8.01,,
-5,1,LED1,WS2812B 5050 RGB LED (100 pcs),WS2812B,5050 4-pin,Generic,RGB WS2812 / 100PCS,AliExpress (Seven Bears),,7.93,7.93,,Hand-soldered; free shipping; confirm 4-pin with seller
+5,1,LED1,WS2812B 5050 RGB LED (100 pcs),WS2812B,5050 4-pin,Generic,RGB WS2812 / 100PCS,AliExpress (Seven Bears),,7.93,7.93,,Hand-soldered; free shipping
 6,2,"C1,C2",Ceramic capacitor 10uF,10uF,C0805,SAMSUNG,CL21A106KAYNNNE,LCSC,C15850,0.03,0.00,https://www.lcsc.com/product-detail/C15850.html,Assembled by JLCPCB (in row 22)
 7,2,"C3,C4",Ceramic capacitor 22uF,22uF,C0805,SAMSUNG,CL21A226MAQNNNE,LCSC,C45783,0.05,0.00,https://www.lcsc.com/product-detail/C45783.html,Assembled by JLCPCB (in row 22)
 8,2,"C5,C6",Ceramic capacitor 100nF,100nF,C0805,YAGEO,CC0805KRX7R9BB104,LCSC,C49678,0.01,0.00,https://www.lcsc.com/product-detail/C49678.html,Assembled by JLCPCB (in row 22)
@@ -20,11 +20,10 @@ No.,Qty,Designator,Description,Value,Footprint,Manufacturer,Manufacturer Part,Su
 19,2,"SW2,SW3",Tactile switch 5.1 mm,TS-1187A-B-A-B,SMD 4P,XKB,TS-1187A-B-A-B,LCSC,C318884,0.04,0.00,https://www.lcsc.com/product-detail/C318884.html,Assembled by JLCPCB (in row 22)
 20,1,U3,"Li-ion charger and 5 V boost, USB-C input",IP5306,ESOP-8,INJOINIC,IP5306,LCSC,C181692,0.28,0.00,https://www.lcsc.com/product-detail/C181692.html,Assembled by JLCPCB (in row 22)
 21,1,USB2,"USB Type-C receptacle, 6-pin",TYPE-C 6P,TYPE-C-SMD 6P,SHOU HAN,TYPE-C 6P,LCSC,C456012,0.13,0.00,https://www.lcsc.com/product-detail/C456012.html,Assembled by JLCPCB (in row 22)
-22,1,PCB + PCBA,"Custom 2-layer PCB (5 boards) + Economic assembly (2 boards, bottom side)",FR-4 HASL,PCB,JLCPCB,,JLCPCB,,41.64,41.64,https://jlcpcb.com,PCB $9.10 + assembly $32.54 (before coupons)
-23,1,Shipping,JLCPCB shipping (FedEx Express),,,,,JLCPCB,,31.20,31.20,,
-24,1,SW1,"Slide switch, power (hand-soldered, not assembled by JLCPCB)",MSK12C02,SW-TH,SHOU HAN,MSK12C02,[SUPPLIER],,[PRICE],[PRICE],[URL],NOT BOUGHT YET
+22,1,PCB + PCBA,"Custom 2-layer PCB (5 boards) + Economic assembly (2 boards, bottom side)",FR-4 HASL,PCB,JLCPCB,,JLCPCB,,29.71,29.71,https://jlcpcb.com,$41.64 minus $10.00 coupon minus $1.93 JLCONE discount
+23,1,Shipping,JLCPCB shipping (FedEx Express),,,,,JLCPCB,,31.20,31.20,,JLCPCB grand total $60.91
+24,1,SW1,"Slide switch, power (hand-soldered, not assembled by JLCPCB)",MSK12C02,SW-TH,SHOU HAN,MSK12C02,LCSC,C431540,0.06,0.00,https://www.lcsc.com/product-detail/C431540.html,Not in the JLCPCB order
 25,1,U2 + U1 sockets,"Female pin headers 1x40, 2.54 mm (cut to 14 pins for U2, 2x22 for the ESP32)",2.54mm female,Header,HiLetgo,,Amazon,,5.99,5.99,,U2 hand-soldered; free shipping (Prime)
 26,1,Enclosure,ELEGOO PETG filament 1.75 mm 1 kg black,PETG,3D-printed part,ELEGOO,PETG-1KG-BLK,Amazon,,11.69,11.69,,Case and kickstand; free shipping (Prime)
-27,1,Hardware,Brass standoff kit (160 pcs),M2.5,Mechanical,DANA FRED,,Amazon,,8.99,8.99,,Free shipping (Prime); WRONG SIZE: case uses M3
-28,1,Screws,"M3 socket head screws: 4x 25 mm (case), 2x 16 mm (kickstand)",M3,Mechanical,,,[SUPPLIER],,[PRICE],[PRICE],[URL],NOT BOUGHT YET
-,,,Total,,,,,,,,127.99,,Before coupons; add SW1 + M3 screws
+27,1,Hardware,Brass standoff kit (160 pcs),M2.5,Mechanical,DANA FRED,,Amazon,,8.99,8.99,,Free shipping (Prime)
+,,,Total,,,,,,,,116.06,,All parts and shipping
