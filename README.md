@@ -1,2 +1,146 @@
-# esp32-Hacakthon-Dec-10
-Ticker is a small handheld screen that shows live info like stock prices, weather, or notifications. It has a 4" touchscreen and a built-in battery, connects to Wi-Fi, and charges over USB-C like a phone. The "brain" is an ESP32-S3 that plugs into the board, so it's easy to swap or reprogram. Was designed in EasyEDA
+# Ticker: ESP32-S3 Handheld Stock & Info Device
+
+A pocket device with a 4.0" touch screen. Turn it on, enter your PIN, and browse your stocks, calendar, weather and clock from an Apple TV-style home screen. A bottom bar switches to an **Ask AI** screen for quick questions.
+
+It runs on a custom carrier PCB with an ESP32-S3, a LiPo charger (IP5306), a WS2812B status LED and three buttons.
+
+**Demo:** [click through every screen in the interactive demo](https://claude.ai/artifact/HZGkgamUoWvstkTchnERTM) (demo data only), or open [`demo/index.html`](demo/index.html) in a browser.
+
+---
+
+## How it works
+
+1. **Turn it on.** Slide the power switch **SW1** to ON, then press the power button **SW3**. The screen shows "Connecting Wi-Fi…", then "Loading data…".
+2. **Unlock.** The lock screen shows a keypad. Enter your 6-digit PIN. The PIN is set in `firmware/secrets.h`.
+3. **Home (Apple TV-style).** Six large tiles: **Stocks**, **Trades**, **Calendar**, **Weather**, **Clock**, **Settings**. Tap a tile to open it. `< BACK` returns to the home screen.
+4. **Stocks.** Live prices and daily change for your watchlist. Tap a stock to see a short summary of recent headlines.
+5. **Trades: approve or deny (planned, shown in the demo).** Proposed buy and sell orders will appear under Trades. Approve or deny each one. *This version never sends orders to a broker. Approving only records your decision.*
+6. **Bottom bar (planned, shown in the demo).** Switches between **Apps** (the tile grid) and **Ask AI** (ask a question in plain English and get a short answer).
+7. **Lock.** Tap the lock button **SW2** to lock. The screen dims after 30 s idle, locks after 2 min, and turns off after 1 more minute. Hold SW2 for about 1.2 s to turn the screen off.
+
+### Feature status
+
+| Feature | In firmware today | Notes |
+| --- | :---: | --- |
+| PIN lock and keypad | Yes | 6-digit PIN from `secrets.h` |
+| Home tile grid | Yes | Stocks, Calendar, Weather, Clock, Settings |
+| Live stock prices and change | Yes | Finnhub, refreshed every minute |
+| Stock summary from headlines | Yes | Needs the proxy (see below) |
+| Calendar (today) | Yes | Needs the proxy (see below) |
+| Weather | Yes | Open-Meteo, no key needed |
+| Battery, USB and Wi-Fi status | Yes | |
+| Trades: approve / deny | Demo only | Planned. The proxy will supply trade proposals |
+| Buy / sell from the stock screen | Demo only | Planned |
+| Ask AI bottom bar | Demo only | The proxy already has `/ask`. The screen is planned |
+
+### Status LED
+
+| Colour | Meaning |
+| --- | --- |
+| Red, blinking slowly | No Wi-Fi |
+| Red, fast blink | Battery low, not on USB |
+| Orange | Charging |
+| Green | Plugged in, battery full |
+| Dim blue | Locked |
+| Green / red | Stocks mood (average daily change up / down) |
+
+---
+
+## Hardware
+
+- **Board:** custom carrier PCB (EasyEDA, 2026-12-10). Files are in [`Hardware/`](Hardware/).
+- **Brain:** ESP32-S3 DevKitC-1 (N8R8), plugged into the board.
+- **Display:** 4.0" 480×320 ST7796S with XPT2046 touch, on the 14-pin header U2.
+- **Power:** IP5306 charger and 5 V boost from a single-cell LiPo (connector CN1), with USB-C input.
+- **Inputs:** SW1 power slide switch, SW3 power key, SW2 lock/wake button.
+- **Output:** WS2812B status LED.
+
+- Schematic: [`Hardware/schematic.pdf`](Hardware/schematic.pdf)
+- Gerbers (order this file at JLCPCB or any PCB house): [`Hardware/Gerber_PCB1_2026-12-10.zip`](Hardware/Gerber_PCB1_2026-12-10.zip)
+- Bill of materials: [`BOM.csv`](BOM.csv). It lists the 27 PCB parts (LCSC part numbers) and the 3 parts you buy separately (DevKit, display, battery).
+
+| PCB side with the SMD parts | Other side |
+| --- | --- |
+| ![SMD side](Hardware/pcb-smd-side.png) | ![Other side](Hardware/pcb-other-side.png) |
+
+## Pinout
+
+| Function | ESP32-S3 Pin | Notes |
+| --- | --- | --- |
+| TFT CS / RST / DC | GPIO 8 / 9 / 10 | Set in `User_Setup.h` (`ST7796_DRIVER`) |
+| TFT MOSI / SCLK / MISO | GPIO 11 / 12 / 13 | HSPI display bus in `User_Setup.h` |
+| Touch CLK / CS / DIN / DO / IRQ | GPIO 14 / 15 / 16 / 17 / 18 | Dedicated SPI bus in `ticker.ino` |
+| Backlight (`BL_PIN`) | GPIO 40 | Active LOW P-MOSFET (`0` = off, `255` = full) |
+| RGB LED (`LED_PIN`) | GPIO 21 | WS2812B status LED |
+| Lock button SW2 (`BTN_PIN`) | GPIO 42 | Active LOW to GND (tap = lock/wake, hold = screen off) |
+| Battery Sense (`BAT_PIN`) | GPIO 1 | Voltage divider R5/R6 (ratio 2:1) |
+| USB Sense (`USB_PIN`) | GPIO 2 | USB 5 V divider R7/R8 (ratio 2:1) |
+
+---
+
+## Repository layout
+
+```
+BOM.csv                 Bill of materials
+Hardware/               Gerber zip, schematic, PCB photos
+firmware/
+  ticker.ino            Device firmware (ESP32-S3, Arduino)
+  User_Setup.h          TFT_eSPI display configuration
+  secrets.h.example     Template for your personal settings (copy to secrets.h)
+proxy/
+  proxy.py              Small server on your computer for calendar, stock summaries and Ask AI
+  calendar.example.json Example calendar file (non-Mac computers)
+demo/
+  index.html            Interactive screen demo
+```
+
+---
+
+## Setup
+
+### 1. Flash the device
+
+1. Install the Arduino IDE 2 and the **esp32 board package 3.x** (Boards Manager).
+2. Install these libraries (Library Manager): **TFT_eSPI**, **XPT2046_Touchscreen**, **ArduinoJson** (v7), **Adafruit NeoPixel**.
+3. Back up the original `Documents/Arduino/libraries/TFT_eSPI/User_Setup.h`, then replace it with `firmware/User_Setup.h`.
+4. Copy `firmware/secrets.h.example` to `firmware/secrets.h` and fill in your Wi-Fi name and password, your PIN, your Finnhub key, your computer's IP address, your location and your time zone. This file stays on your computer. Git ignores it.
+5. Select the board **ESP32S3 Dev Module** with **USB CDC On Boot: Enabled** and **PSRAM: OPI PSRAM**, then upload `firmware/ticker.ino`.
+
+### 2. Run the proxy on your computer
+
+The device fetches calendar events and stock summaries from a small server on your computer, on the same Wi-Fi. The proxy needs only Python 3, with no packages to install.
+
+```bash
+cd proxy
+```
+
+```bash
+export FINNHUB_KEY=your_finnhub_key
+```
+
+```bash
+export ANTHROPIC_API_KEY=your_claude_api_key
+```
+
+```bash
+python3 proxy.py
+```
+
+- `FINNHUB_KEY` is optional. Without it, stock summaries say that no headlines are available.
+- `ANTHROPIC_API_KEY` is optional. Without it, summaries show raw headlines, and Ask AI says it is not set up.
+- **Calendar:** on a Mac, the proxy reads today's events from the Calendar app. On other systems, copy `calendar.example.json` to `calendar.json` and edit it, or set `CALENDAR_SOURCE=file`.
+- Check that it works: open `http://YOUR_COMPUTER_IP:8080/health` in a browser. It should show `ok`.
+- The device must be able to reach the computer. Allow Python through the firewall if macOS asks.
+
+---
+
+## Security and privacy
+
+- **Keys and personal data** live only in `firmware/secrets.h`, `proxy/calendar.json` and environment variables. All three are git-ignored. Never commit them.
+- **The device never places trades.** Approving a trade records your decision only.
+- **The proxy is plain HTTP on your home network.** Do not forward its port to the internet.
+- This project is a hobby and demo device. It is **not investment advice**.
+
+## License
+
+Add a license before sharing the project publicly.
