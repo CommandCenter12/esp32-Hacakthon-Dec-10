@@ -25,4 +25,5 @@ No.,Qty,Designator,Description,Value,Footprint,Manufacturer,Manufacturer Part,Su
 24,1,Hardware,M2.5 Hex Standoff Spacers Nuts Screws Kit (160 pcs),M2.5,Mechanical,DANA FRED,,Amazon,,8.99,8.99,https://www.amazon.com/s?k=M2.5+Hex+Standoff+Spacers+Nuts+Screws+Kit+160,Mounting PCB and case
 25,1,Headers,10pcs 1x40P Single Row Female Pin 2.54mm Headers,2.54mm Female,Header,HiLetgo,,Amazon,,5.99,5.99,https://www.amazon.com/s?k=HiLetgo+10pcs+1x40P+Single+Row+Female+Pin+2.54mm,Sockets for ESP32-S3 DevKitC-1
 26,1,PCB,Custom 2-layer PCB fabrication (5 boards),FR-4,PCB,JLCPCB,,JLCPCB,,5.00,5.00,https://cart.jlcpcb.com/quote,Fabrication from Hardware/Gerber_PCB1_2026-12-10.zip
+27,1,Filament (Black),Black filament spool (3D printed enclosure/kickstand),[PRICE],[URL],"Added black filament; check total stays <= $125.00"
 ,,,Total,,,,,,,,78.42,,
