@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticker device demo</title>
+<meta name="claude:search" content="Interactive demo of a handheld 4-inch touch-screen stock and info device. Press power, enter a PIN, then tap Apple TV-style tiles for stocks, trade approvals, calendar, weather, clock and settings, or use the bottom bar to ask an AI assistant. Demo data only, no real trades.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; color: #e8ecf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #20283a 0%, #090b10 70%);
+    display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; gap: 16px;
+  }
+  h1 { font-size: 22px; font-weight: 650; }
+  .lead { font-size: 13px; color: #9aa6ba; text-align: center; max-width: 720px; line-height: 1.55; }
+  .row { display: flex; gap: 28px; align-items: flex-start; justify-content: center; flex-wrap: wrap; width: 100%; max-width: 1000px; }
+
+  /* left column: walkthrough buttons */
+  .steps { width: 240px; display: flex; flex-direction: column; gap: 8px; }
+  .steps h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #7d879b; margin-bottom: 2px; }
+  .steps button {
+    text-align: left; background: #161c2a; color: #e8ecf3; border: 1px solid #252e42;
+    border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .steps button:hover, .steps button:focus-visible { border-color: #4d6aa8; outline: none; }
+  .steps small { display: block; color: #7d879b; font-size: 12px; margin-top: 2px; }
+
+  /* device */
+  .stage { position: relative; width: 560px; height: 380px; }
+  .device {
+    position: absolute; left: 0; top: 0; width: 560px; height: 380px; transform-origin: top left;
+    background: linear-gradient(160deg, #3a4150, #1b1f29); border-radius: 34px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.55), inset 0 0 0 2px #50596b;
+  }
+  .brand { position: absolute; left: 0; right: 0; top: 352px; text-align: center; font-size: 10px; letter-spacing: .3em; color: #8d97aa; }
+  .btn-pwr { position: absolute; left: 430px; top: 9px; width: 48px; height: 12px; border: 0; border-radius: 6px; background: #20242e; cursor: pointer; }
+  .btn-lock { position: absolute; left: 7px; top: 140px; width: 12px; height: 60px; border: 0; border-radius: 6px; background: #20242e; cursor: pointer; }
+  .btn-pwr:focus-visible, .btn-lock:focus-visible { outline: 2px solid #5b8cff; }
+  .led { position: absolute; left: 60px; top: 12px; width: 8px; height: 8px; border-radius: 50%; background: #1d222c; }
+  .led.on { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+
+  .screen {
+    position: absolute; left: 40px; top: 30px; width: 480px; height: 320px;
+    background: #000; border-radius: 10px; overflow: hidden; color: #fff;
+    box-shadow: 0 0 0 3px #0b0d12; font-size: 14px;
+  }
+  .screen.off { background: #000; }
+  .screen.off .view, .screen.off .tabbar, .screen.off .toast { display: none !important; }
+  .view { position: absolute; inset: 0; display: none; background: #000; }
+  .view.on { display: block; }
+  #v-boot.on { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  #v-lock.on { display: block; }
+
+  .title { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font-size: 19px; font-weight: 700; letter-spacing: .06em; }
+  .back {
+    position: absolute; left: 0; top: 0; width: 90px; height: 40px; border: 0; border-radius: 0 0 8px 0;
+    background: #3d4350; color: #fff; font: 600 13px inherit; font-family: inherit; cursor: pointer;
+  }
+  .back:focus-visible { outline: 2px solid #5b8cff; }
+  .content { position: absolute; left: 14px; right: 14px; top: 52px; bottom: 14px; overflow-y: auto; }
+
+  /* boot */
+  .logo { font-size: 40px; font-weight: 800; letter-spacing: .22em; padding-left: .22em; }
+  .spin { width: 34px; height: 34px; border: 3px solid #2a3142; border-top-color: #5b8cff; border-radius: 50%; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #boot-msg { font-size: 13px; color: #9aa6ba; }
+
+  /* lock */
+  .pin-title { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: 19px; font-weight: 700; letter-spacing: .06em; }
+  .dots { position: absolute; top: 44px; left: 0; right: 0; display: flex; justify-content: center; gap: 12px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: #2a3142; }
+  .dot.on { background: #fff; }
+  #wrong { position: absolute; right: 14px; top: 46px; color: #ff5a5a; font-size: 12px; font-weight: 700; min-height: 14px; }
+  .keypad { position: absolute; left: 0; top: 78px; width: 480px; display: grid; grid-template-columns: repeat(3, 160px); grid-auto-rows: 60px; }
+  .key {
+    margin: 3px 4px; border: 0; border-radius: 8px; background: #2b3140; color: #fff;
+    font-size: 22px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .key:active { background: #3d4659; }
+  .key:focus-visible { outline: 2px solid #5b8cff; }
+  #pinpad.shake { animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+  /* home */
+  .topbar { position: absolute; left: 0; top: 0; width: 480px; height: 56px; background: #2b3140; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+  #top-time { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #top-date { font-size: 11px; color: #aab3c5; }
+  .tmid { text-align: center; }
+  .tmid b { font-size: 20px; font-weight: 600; }
+  .tmid span { display: block; font-size: 11px; color: #aab3c5; }
+  .tright { font-size: 12px; color: #d7deea; text-align: right; line-height: 1.5; }
+  .grid { position: absolute; left: 16px; top: 68px; width: 448px; display: grid; grid-template-columns: repeat(3, 140px); gap: 12px 14px; }
+  .tile {
+    height: 96px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border: 2px solid transparent; cursor: pointer; position: relative; transition: transform .15s, border-color .15s;
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+  }
+  .tile.focus { transform: scale(1.06); border-color: #fff; box-shadow: 0 10px 22px rgba(0,0,0,.6); }
+  .tile .ico { font-size: 26px; line-height: 1; }
+  .tile .lbl { font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+  .badge { position: absolute; top: -6px; right: -6px; background: #ff4d4d; color: #fff; border-radius: 10px; min-width: 20px; height: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+
+  .tabbar { position: absolute; left: 0; bottom: 0; width: 480px; height: 44px; background: #0f1320; display: flex; border-top: 1px solid #222a3c; }
+  .tabbar button { flex: 1; border: 0; background: none; color: #7d879b; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+  .tabbar button.on { color: #fff; box-shadow: inset 0 -3px 0 #5b8cff; }
+  .tabbar button:focus-visible { outline: 2px solid #5b8cff; outline-offset: -2px; }
+
+  /* stocks */
+  .srow { display: flex; align-items: center; height: 44px; background: #2b3140; border-radius: 8px; padding: 0 14px; margin-bottom: 6px; cursor: pointer; }
+  .srow:hover { background: #343c50; }
+  .sym { width: 90px; font-size: 18px; font-weight: 700; }
+  .px { flex: 1; font-size: 18px; }
+  .chg { font-size: 16px; font-weight: 700; width: 90px; text-align: right; }
+  .up { color: #4cd27a; }
+  .dn { color: #ff6b6b; }
+  .big { font-size: 30px; font-weight: 700; }
+  .explain { background: #1b2130; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; margin-top: 12px; }
+  .note { font-size: 11px; color: #7d879b; margin-top: 10px; }
+  .trade-btns { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; gap: 10px; }
+  .trade-btns button { flex: 1; height: 44px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; }
+  .buy-b { background: #1f7a48; }
+  .sell-b { background: #a33a3a; }
+
+  /* trades */
+  .card { display: flex; align-items: center; gap: 10px; background: #1b2130; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
+  .side { font-size: 12px; font-weight: 800; padding: 5px 0; border-radius: 6px; width: 50px; text-align: center; flex: 0 0 auto; }
+  .side.buy { background: #1f7a48; }
+  .side.sell { background: #a33a3a; }
+  .info { flex: 1; min-width: 0; }
+  .main { font-size: 14px; font-weight: 700; }
+  .why { font-size: 11px; color: #9aa6ba; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acts { display: flex; gap: 6px; flex: 0 0 auto; }
+  .acts button { border: 0; border-radius: 7px; padding: 7px 9px; font-size: 11px; font-weight: 800; color: #fff; cursor: pointer; font-family: inherit; }
+  .acts .ok { background: #1f7a48; }
+  .acts .no { background: #4a5264; }
+  .state { font-size: 11px; color: #8fd3a8; max-width: 120px; text-align: right; }
+  .empty { color: #9aa6ba; font-size: 14px; margin-top: 40px; text-align: center; }
+
+  /* calendar / weather / clock / settings */
+  .ev { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid #222a3a; font-size: 15px; }
+  .ev b { width: 60px; color: #8fb4ff; font-weight: 700; }
+  .wbig { font-size: 110px; font-weight: 200; line-height: 1; margin-top: 6px; }
+  .wcond { font-size: 22px; margin-top: 6px; }
+  .whl { font-size: 16px; color: #9aa6ba; margin-top: 10px; }
+  .cbig { font-size: 84px; font-weight: 300; font-variant-numeric: tabular-nums; text-align: center; margin-top: 30px; }
+  .cdate { font-size: 18px; text-align: center; color: #9aa6ba; margin-top: 6px; }
+  .setrow { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #222a3a; font-size: 15px; }
+  .ctl { display: flex; align-items: center; gap: 8px; color: #d7deea; font-size: 14px; }
+  .ctl button { min-width: 40px; height: 34px; border: 0; border-radius: 8px; background: #3d4350; color: #fff; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; padding: 0 10px; }
+  .ctl .on-b { background: #1f7a48; }
+  .ctl .off-b { background: #6b2b2b; }
+
+  /* ask AI */
+  .aihead { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: #2b3140; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+  .aihead b { font-size: 15px; letter-spacing: .05em; }
+  .aihead span { font-size: 11px; color: #aab3c5; }
+  .chat { position: absolute; left: 12px; right: 12px; top: 46px; height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 82%; padding: 6px 10px; border-radius: 12px; font-size: 13px; line-height: 1.35; }
+  .msg.bot { background: #1f2636; align-self: flex-start; }
+  .msg.me { background: #2f63c9; align-self: flex-end; }
+  .chips { position: absolute; left: 12px; right: 12px; top: 190px; height: 28px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; }
+  .chip { flex: 0 0 auto; border: 0; border-radius: 14px; background: #1f2636; color: #dbe3f2; font-size: 12px; padding: 5px 10px; cursor: pointer; font-family: inherit; }
+  .inprow { position: absolute; left: 12px; right: 12px; top: 224px; display: flex; gap: 6px; }
+  .inp { flex: 1; min-width: 0; height: 34px; background: #1a2030; border: 1px solid #2b3446; border-radius: 8px; color: #fff; padding: 0 10px; font-size: 13px; font-family: inherit; }
+  .inp:focus { outline: none; border-color: #5b8cff; }
+  .send { width: 64px; height: 34px; border: 0; border-radius: 8px; background: #2f63c9; color: #fff; font-weight: 700; font-family: inherit; cursor: pointer; }
+
+  .toast { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); background: #fff; color: #000; border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 20; }
+  .toast.show { opacity: 1; }
+  .screen-dim { position: absolute; inset: 0; background: #000; pointer-events: none; z-index: 30; }
+  .hint-off { position: absolute; left: 0; right: 0; top: 150px; text-align: center; color: #3c4456; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>Ticker device demo</h1>
+  <p class="lead">An interactive mock-up of the 480×320 screen. Press the power button on the device, then follow the steps. Demo data only: no real Wi-Fi, no live prices, and no orders are placed. Demo PIN: <b>123456</b>.</p>
+
+  <div class="row">
+    <div class="steps">
+      <h2>Try it</h2>
+      <button id="s-power">1 · Turn on<small>Slide the power switch on, press the power key</small></button>
+      <button id="s-pin">2 · Enter PIN<small>Lock screen keypad. Demo PIN 123456</small></button>
+      <button id="s-home">3 · Apps (home)<small>Apple TV-style tile grid</small></button>
+      <button id="s-stocks">4 · Stocks<small>Live prices, tap one for details, BUY or SELL</small></button>
+      <button id="s-trades">5 · Trades<small>Approve or deny proposed trades</small></button>
+      <button id="s-ai">6 · Ask AI<small>Bottom bar, ask a question in plain English</small></button>
+      <button id="s-settings">7 · Settings<small>Brightness, RGB light, battery and Wi-Fi</small></button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="device" id="device">
+        <div class="led" id="led"></div>
+        <button class="btn-pwr" id="pwr" title="Power key (SW3)" aria-label="Power key"></button>
+        <button class="btn-lock" id="lockbtn" title="Lock / wake button (SW2)" aria-label="Lock or wake"></button>
+        <div class="brand">TICKER</div>
+
+        <div class="screen off" id="screen">
+          <div class="hint-off" id="hint">Press the power key</div>
+
+          <!-- boot -->
+          <div class="view" id="v-boot">
+            <div class="logo">TICKER</div>
+            <div class="spin"></div>
+            <div id="boot-msg">Connecting Wi-Fi…</div>
+          </div>
+
+          <!-- lock -->
+          <div class="view" id="v-lock">
+            <div id="pinpad" style="position:absolute;inset:0;">
+              <div class="pin-title">ENTER PIN</div>
+              <div class="dots" id="dots"></div>
+              <div id="wrong"></div>
+              <div class="keypad" id="keypad"></div>
+            </div>
+          </div>
+
+          <!-- home -->
+          <div class="view" id="v-home">
+            <div class="topbar">
+              <div>
+                <div id="top-time">--:--</div>
+                <div id="top-date"></div>
+              </div>
+              <div class="tmid"><b>18°C</b><span>Partly cloudy</span></div>
+              <div class="tright">86%<br>Wi-Fi</div>
+            </div>
+            <div class="grid" id="grid"></div>
+          </div>
+
+          <!-- stocks -->
+          <div class="view" id="v-stocks">
+            <button class="back" data-back>‹ BACK</button>
+            <div class="title">STOCKS</div>
+            <div class="content" id="stock-list"></div>
+          </div>
+
+          <!-- stock detail -->
+          <div class="view" id="v-detail">
+            <button class="back" data-back>‹ BACK</button>
+            <div class="title" id="det-title">AMD</div>
+            <div class="content" style="bottom:70px">
+              <div><span class="big" id="det-px"></span>&nbsp;&nbsp;<span class="chg" id="det-chg" style="display:inline;width:auto"></span></div>
+              <div class="explain" id="det-why"></div>
+              <div class="note">Demo text. On the device, the proxy summarises real headlines.</div>
+            </div>
+            <div class="trade-btns">
+              <button class="buy-b" id="btn-buy">BUY 1</button>
+              <button class="sell-b" id="btn-sell">SELL 1</button>
+            </div>
+          </div>
+
+          <!-- trades -->
+          <div class="view" id="v-trades">
+            <button class="back" data-back>‹ BACK</button>
+            <div class="title">TRADES</div>
+            <div class="content" id="trade-list" style="top:52px"></div>
+          </div>
+
+          <!-- calendar -->
+          <div class="view" id="v-cal">
+            <button class="back" data-back>‹ BACK</button>
+            <div class="title">CALENDAR</div>
+            <div class="content" id="cal-list"></div>
+          </div>
+
+          <!-- weather -->
+          <div class="view" id="v-weather">
+            <button class="back" data-back>‹ BACK</button>
+            <div class="title">WEATHER</div>
+            <div class="content" style="top:50px">
+              <div class="wbig">18°</div>
+              <div class="wcond">Partly cloudy</div>
+              <div class="whl">High 22°   Low 13°</div>
+              <div class="note">Demo city</div>
+            </div>
+          </div>
+
+          <!-- clock -->
+          <div class="view" id="v-clock">
+            <button class="back" data-back>‹ BACK</button>
+            <div class="cbig" id="clock-big">--:--:--</div>
+            <div class="cdate" id="clock-date"></div>
+          </div>
+
+          <!-- settings -->
+          <div class="view" id="v-settings">
+            <button class="back" data-back>‹ BACK</button>
+            <div class="title">SETTINGS</div>
+            <div class="content" id="set-body" style="top:52px"></div>
+          </div>
+
+          <!-- ask AI (bottom bar screen) -->
+          <div class="view" id="v-ai">
+            <div class="aihead"><b>ASK AI</b><span>demo answers</span></div>
+            <div class="chat" id="chat"></div>
+            <div class="chips" id="chips"></div>
+            <div class="inprow">
+              <input class="inp" id="q" placeholder="Ask a question…" maxlength="300" autocomplete="off">
+              <button class="send" id="send">Send</button>
+            </div>
+          </div>
+
+          <!-- bottom tab bar (home and ask AI) -->
+          <div class="tabbar" id="tabbar" style="display:none">
+            <button id="tab-apps">Apps</button>
+            <button id="tab-ai">Ask AI</button>
+          </div>
+
+          <div class="toast" id="toast"></div>
+          <div class="screen-dim" id="dim" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- demo data (not live) ----------
+  const DEMO_PIN = "123456";
+  const STOCKS = [
+    { sym: "AMD",  px: 165.20, chg: 1.84,  why: "Demo text: chip stocks rallied after a data-centre customer announcement." },
+    { sym: "MU",   px: 98.75,  chg: -0.61, why: "Demo text: memory stocks gave back some of last week's gains." },
+    { sym: "AMZN", px: 212.10, chg: 0.93,  why: "Demo text: cloud-growth headlines lifted the stock." },
+    { sym: "MRVL", px: 74.30,  chg: -1.22, why: "Demo text: one broker cut its price target on custom-chip demand." },
+    { sym: "SONY", px: 24.85,  chg: 0.40,  why: "Demo text: a quiet day with no major company news." }
+  ];
+  const CAL = [
+    { t: "09:00", title: "Team sync" },
+    { t: "12:30", title: "Lunch break" },
+    { t: "16:00", title: "Project review" }
+  ];
+  const WEATHER = { temp: 18, cond: "Partly cloudy", hi: 22, lo: 13 };
+  let TRADES = [
+    { id: 1, side: "BUY",  sym: "AMD",  qty: 5,  px: 163.00, why: "Demo rule: price below 20-day average", st: "pending" },
+    { id: 2, side: "SELL", sym: "MRVL", qty: 10, px: 76.00,  why: "Demo rule: trailing stop reached",       st: "pending" }
+  ];
+  const TILES = [
+    { id: "stocks",   label: "STOCKS",   ico: "▲", a: "#2c6bd6", b: "#183f87" },
+    { id: "trades",   label: "TRADES",   ico: "⇅", a: "#d6802c", b: "#7d4316" },
+    { id: "cal",      label: "CALENDAR", ico: "▦", a: "#2fb36b", b: "#17603b" },
+    { id: "weather",  label: "WEATHER",  ico: "☼", a: "#3aa7d6", b: "#1b5a7a" },
+    { id: "clock",    label: "CLOCK",    ico: "◷", a: "#8a5cd6", b: "#4a2d85" },
+    { id: "settings", label: "SETTINGS", ico: "⚙", a: "#6b7385", b: "#343a48" }
+  ];
+  const KEYS = [["1","2","3"],["4","5","6"],["7","8","9"],["C","0","<"]];
+  const CHIPS = ["What is my next event?", "Any trades waiting?", "How is AMD doing?", "Market today?"];
+
+  // ---------- state ----------
+  const S = {
+    on: false, unlocked: false, screen: "none", pin: "", pending: null,
+    focus: 0, sel: 0, bright: 0.8, led: true,
+    chat: [{ me: false, text: "Hi! Ask me about your stocks, trades, calendar or weather. These are demo answers." }],
+    timers: []
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const VIEWS = ["boot", "lock", "home", "stocks", "detail", "trades", "cal", "weather", "clock", "settings", "ai"];
+
+  function later(fn, ms) { S.timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { S.timers.forEach(clearTimeout); S.timers = []; }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function hhmmss(d) { return hhmm(d) + ":" + pad(d.getSeconds()); }
+  function fmtPct(v) { return (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(2) + "%"; }
+  function pendingCount() { return TRADES.filter(t => t.st === "pending").length; }
+
+  // ---------- screen switching ----------
+  function show(name) {
+    S.screen = name;
+    VIEWS.forEach(v => $("v-" + v).classList.toggle("on", v === name));
+    const bar = $("tabbar");
+    const barOn = name === "home" || name === "ai";
+    bar.style.display = barOn ? "flex" : "none";
+    $("tab-apps").classList.toggle("on", name === "home");
+    $("tab-ai").classList.toggle("on", name === "ai");
+    $("screen").classList.toggle("off", name === "none");
+    $("hint").style.display = name === "none" ? "block" : "none";
+    $("led").classList.toggle("on", S.on && S.led);
+  }
+
+  function powerOff() {
+    clearTimers();
+    S.on = false; S.unlocked = false; S.pin = ""; S.pending = null;
+    show("none");
+  }
+
+  function boot() {
+    clearTimers();
+    S.on = true; S.unlocked = false;
+    show("boot");
+    $("boot-msg").textContent = "Connecting Wi-Fi…";
+    later(() => { $("boot-msg").textContent = "Loading data…"; }, 900);
+    later(() => { lock(); }, 1900);
+  }
+
+  function lock() {
+    S.unlocked = false; S.pin = "";
+    show("lock");
+    renderPin("");
+  }
+
+  function go(name) {
+    if (!S.on) { S.pending = name; boot(); return; }
+    if (name === "lock") { lock(); return; }
+    if (!S.unlocked) { S.pending = name; lock(); return; }
+    switch (name) {
+      case "home": show("home"); renderHome(); break;
+      case "stocks": show("stocks"); renderStocks(); break;
+      case "detail": show("detail"); renderDetail(); break;
+      case "trades": show("trades"); renderTrades(); break;
+      case "cal": show("cal"); renderCal(); break;
+      case "weather": show("weather"); renderWeather(); break;
+      case "clock": show("clock"); renderClock(); break;
+      case "settings": show("settings"); renderSettings(); break;
+      case "ai": show("ai"); renderChat(); break;
+    }
+  }
+
+  function backTarget() {
+    if (S.screen === "detail") return "stocks";
+    return "home";
+  }
+
+  // ---------- toast ----------
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1700);
+  }
+
+  // ---------- lock / PIN ----------
+  function renderPin(msg) {
+    const d = $("dots");
+    d.innerHTML = "";
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement("span");
+      s.className = "dot" + (i < S.pin.length ? " on" : "");
+      d.appendChild(s);
+    }
+    $("wrong").textContent = msg;
+  }
+
+  function pressKey(k) {
+    if (!S.on || S.screen !== "lock") return;
+    if (k === "C") S.pin = "";
+    else if (k === "<") S.pin = S.pin.slice(0, -1);
+    else if (S.pin.length < 6) S.pin += k;
+
+    if (S.pin.length === 6) {
+      if (S.pin === DEMO_PIN) {
+        S.pin = "";
+        S.unlocked = true;
+        const target = S.pending || "home";
+        S.pending = null;
+        go(target);
+        return;
+      }
+      S.pin = "";
+      renderPin("WRONG PIN");
+      const p = $("pinpad");
+      p.classList.remove("shake");
+      void p.offsetWidth;
+      p.classList.add("shake");
+      return;
+    }
+    renderPin("");
+  }
+
+  KEYS.flat().forEach((k) => {
+    const b = document.createElement("button");
+    b.className = "key";
+    b.textContent = k === "<" ? "⌫" : k;
+    b.setAttribute("aria-label", k === "<" ? "Backspace" : k);
+    b.onclick = () => pressKey(k);
+    $("keypad").appendChild(b);
+  });
+
+  // ---------- home ----------
+  function updateTop() {
+    const d = new Date();
+    $("top-time").textContent = hhmm(d);
+    $("top-date").textContent = d.toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short" });
+  }
+
+  function renderHome() {
+    updateTop();
+    const g = $("grid");
+    g.innerHTML = "";
+    TILES.forEach((t, i) => {
+      const d = document.createElement("div");
+      d.className = "tile" + (i === S.focus ? " focus" : "");
+      d.style.background = "linear-gradient(145deg," + t.a + "," + t.b + ")";
+      d.innerHTML = '<div class="ico">' + t.ico + '</div><div class="lbl">' + t.label + "</div>";
+      if (t.id === "trades" && pendingCount() > 0) {
+        const b = document.createElement("span");
+        b.className = "badge";
+        b.textContent = String(pendingCount());
+        d.appendChild(b);
+      }
+      d.onclick = () => { S.focus = i; go(t.id); };
+      g.appendChild(d);
+    });
+  }
+
+  function moveFocus(dir) {
+    const col = S.focus % 3;
+    let next = S.focus;
+    if (dir === "left" && col > 0) next = S.focus - 1;
+    if (dir === "right" && col < 2) next = S.focus + 1;
+    if (dir === "up" && S.focus >= 3) next = S.focus - 3;
+    if (dir === "down" && S.focus < 3) next = S.focus + 3;
+    S.focus = next;
+    renderHome();
+  }
+
+  // ---------- stocks ----------
+  function renderStocks() {
+    const L = $("stock-list");
+    L.innerHTML = "";
+    STOCKS.forEach((s, i) => {
+      const r = document.createElement("div");
+      r.className = "srow";
+      r.setAttribute("role", "button");
+      r.tabIndex = 0;
+      r.innerHTML =
+        '<span class="sym">' + s.sym + '</span>' +
+        '<span class="px">$' + s.px.toFixed(2) + '</span>' +
+        '<span class="chg ' + (s.chg >= 0 ? "up" : "dn") + '">' + fmtPct(s.chg) + "</span>";
+      r.onclick = () => { S.sel = i; go("detail"); };
+      r.onkeydown = (e) => { if (e.key === "Enter") { S.sel = i; go("detail"); } };
+      L.appendChild(r);
+    });
+  }
+
+  function renderDetail() {
+    const s = STOCKS[S.sel];
+    $("det-title").textContent = s.sym;
+    $("det-px").textContent = "$" + s.px.toFixed(2);
+    const c = $("det-chg");
+    c.textContent = fmtPct(s.chg);
+    c.className = "chg " + (s.chg >= 0 ? "up" : "dn");
+    $("det-why").textContent = s.why;
+  }
+
+  function propose(side) {
+    const s = STOCKS[S.sel];
+    TRADES.push({ id: Date.now(), side: side, sym: s.sym, qty: 1, px: s.px, why: "Proposed from the Stocks screen", st: "pending" });
+    toast(side + " 1 " + s.sym + " sent to Trades");
+  }
+
+  // ---------- trades ----------
+  function renderTrades() {
+    const L = $("trade-list");
+    L.innerHTML = "";
+    const open = TRADES.filter(t => t.st !== "denied");
+    if (!open.length) {
+      L.innerHTML = '<div class="empty">No trades waiting</div>';
+      return;
+    }
+    open.forEach((t) => {
+      const c = document.createElement("div");
+      c.className = "card";
+      c.innerHTML =
+        '<span class="side ' + (t.side === "BUY" ? "buy" : "sell") + '">' + t.side + "</span>" +
+        '<div class="info"><div class="main">' + t.qty + " " + t.sym + " @ $" + t.px.toFixed(2) + "</div>" +
+        '<div class="why"></div></div>';
+      c.querySelector(".why").textContent = t.why;
+      if (t.st === "pending") {
+        const acts = document.createElement("div");
+        acts.className = "acts";
+        acts.innerHTML = '<button class="ok">APPROVE</button><button class="no">DENY</button>';
+        acts.querySelector(".ok").onclick = () => { t.st = "approved"; renderTrades(); };
+        acts.querySelector(".no").onclick = () => { t.st = "denied"; renderTrades(); };
+        c.appendChild(acts);
+      } else {
+        const st = document.createElement("div");
+        st.className = "state";
+        st.textContent = "Approved. Confirm in broker app";
+        c.appendChild(st);
+      }
+      L.appendChild(c);
+    });
+  }
+
+  // ---------- calendar / weather / clock ----------
+  function renderCal() {
+    const L = $("cal-list");
+    L.innerHTML = "";
+    CAL.forEach((e) => {
+      const r = document.createElement("div");
+      r.className = "ev";
+      r.innerHTML = "<b></b><span></span>";
+      r.querySelector("b").textContent = e.t;
+      r.querySelector("span").textContent = e.title;
+      L.appendChild(r);
+    });
+  }
+
+  function renderWeather() { /* static demo values are in the markup */ }
+
+  function renderClock() {
+    const d = new Date();
+    $("clock-big").textContent = hhmmss(d);
+    $("clock-date").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+  }
+
+  // ---------- settings ----------
+  function applyBright() { $("screen").style.filter = "brightness(" + S.bright.toFixed(2) + ")"; }
+
+  function renderSettings() {
+    const pct = Math.round(S.bright * 100);
+    $("set-body").innerHTML =
+      '<div class="setrow"><span>Brightness</span><span class="ctl"><button data-act="dim" aria-label="Less brightness">-</button><b>' + pct + '%</b><button data-act="bright" aria-label="More brightness">+</button></span></div>' +
+      '<div class="setrow"><span>RGB light</span><span class="ctl"><button data-act="led" class="' + (S.led ? "on-b" : "off-b") + '">' + (S.led ? "ON" : "OFF") + "</button></span></div>" +
+      '<div class="setrow"><span>Battery</span><span class="ctl">86% · on battery</span></div>' +
+      '<div class="setrow"><span>Wi-Fi</span><span class="ctl">Demo network · -52 dBm</span></div>' +
+      '<div class="setrow"><span>Lock now</span><span class="ctl"><button data-act="lock">LOCK</button></span></div>';
+    $("set-body").querySelectorAll("button").forEach((b) => {
+      b.onclick = () => {
+        const act = b.getAttribute("data-act");
+        if (act === "bright") S.bright = Math.min(1, +(S.bright + 0.1).toFixed(1));
+        if (act === "dim") S.bright = Math.max(0.2, +(S.bright - 0.1).toFixed(1));
+        if (act === "led") S.led = !S.led;
+        if (act === "lock") { S.pending = null; lock(); return; }
+        applyBright();
+        renderSettings();
+      };
+    });
+  }
+
+  // ---------- ask AI ----------
+  function nextEvent() {
+    const d = new Date();
+    const cur = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    return CAL.find(e => e.t > cur) || null;
+  }
+
+  function reply(q) {
+    const t = q.toLowerCase();
+    if (/next|event|calendar|meeting|today's schedule|schedule/.test(t)) {
+      const n = nextEvent();
+      return n ? 'Your next event is "' + n.title + '" at ' + n.t + " (demo calendar)." : "No more events today (demo calendar).";
+    }
+    if (/trade|approve|pending|order/.test(t)) {
+      const p = TRADES.filter(x => x.st === "pending");
+      return p.length
+        ? p.length + " trade(s) waiting: " + p.map(x => x.side + " " + x.qty + " " + x.sym).join(", ") + ". Approve or deny them in Trades."
+        : "No trades are waiting for approval.";
+    }
+    if (/amd/.test(t)) {
+      const s = STOCKS[0];
+      return "AMD is at $" + s.px.toFixed(2) + " (" + fmtPct(s.chg) + "). " + s.why;
+    }
+    if (/stock|market|price/.test(t)) {
+      return STOCKS.map(s => s.sym + " " + fmtPct(s.chg)).join(", ") + " today (demo data).";
+    }
+    if (/weather|rain|temp|cold|hot/.test(t)) {
+      return WEATHER.temp + "°C, " + WEATHER.cond.toLowerCase() + ". High " + WEATHER.hi + ", low " + WEATHER.lo + " (demo data).";
+    }
+    return "I can answer about your stocks, trades, calendar and weather. On the real device, answers come from Claude through the proxy.";
+  }
+
+  function renderChat() {
+    const box = $("chat");
+    box.innerHTML = "";
+    S.chat.forEach((m) => {
+      const d = document.createElement("div");
+      d.className = "msg " + (m.me ? "me" : "bot");
+      d.textContent = m.text;
+      box.appendChild(d);
+    });
+    box.scrollTop = box.scrollHeight;
+    const chips = $("chips");
+    if (!chips.childElementCount) {
+      CHIPS.forEach((c) => {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.textContent = c;
+        b.onclick = () => ask(c);
+        chips.appendChild(b);
+      });
+    }
+  }
+
+  function ask(text) {
+    const q = String(text || "").trim();
+    if (!q) return;
+    S.chat.push({ me: true, text: q });
+    const idx = S.chat.push({ me: false, text: "…" }) - 1;
+    renderChat();
+    later(() => { S.chat[idx].text = reply(q); renderChat(); }, 500);
+  }
+
+  // ---------- device controls ----------
+  $("pwr").onclick = () => { if (S.on) powerOff(); else boot(); };
+  $("lockbtn").onclick = () => { if (S.on) { S.pending = null; lock(); } };
+
+  $("s-power").onclick = () => { if (!S.on) boot(); else toast("Already on"); };
+  $("s-pin").onclick = () => { S.pending = null; if (!S.on) boot(); else lock(); };
+  $("s-home").onclick = () => go("home");
+  $("s-stocks").onclick = () => go("stocks");
+  $("s-trades").onclick = () => go("trades");
+  $("s-ai").onclick = () => go("ai");
+  $("s-settings").onclick = () => go("settings");
+
+  document.querySelectorAll("[data-back]").forEach((b) => {
+    b.onclick = () => go(backTarget());
+  });
+  $("btn-buy").onclick = () => propose("BUY");
+  $("btn-sell").onclick = () => propose("SELL");
+  $("tab-apps").onclick = () => go("home");
+  $("tab-ai").onclick = () => go("ai");
+  $("send").onclick = () => { ask($("q").value); $("q").value = ""; };
+  $("q").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { ask(e.target.value); e.target.value = ""; }
+  });
+
+  // keyboard support (not while typing in the chat box)
+  document.addEventListener("keydown", (e) => {
+    if (!S.on || e.target.tagName === "INPUT") return;
+    if (S.screen === "lock") {
+      if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+      else if (e.key === "Backspace") pressKey("<");
+      else if (e.key === "Escape") pressKey("C");
+      return;
+    }
+    if (S.screen === "home") {
+      const dirs = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+      if (dirs[e.key]) { moveFocus(dirs[e.key]); e.preventDefault(); }
+      else if (e.key === "Enter") go(TILES[S.focus].id);
+      return;
+    }
+    if (e.key === "Escape" && S.screen !== "boot") go(backTarget());
+  });
+
+  // ---------- live clock ----------
+  setInterval(() => {
+    if (!S.on) return;
+    if (S.screen === "home") updateTop();
+    if (S.screen === "clock") renderClock();
+  }, 1000);
+
+  // ---------- fit the device to the window ----------
+  function fit() {
+    const s = Math.min(1, (window.innerWidth - 32) / 560);
+    $("device").style.transform = "scale(" + s + ")";
+    $("stage").style.width = (560 * s) + "px";
+    $("stage").style.height = (380 * s) + "px";
+  }
+  window.addEventListener("resize", fit);
+
+  // start: device off
+  show("none");
+  fit();
+  applyBright();
+  renderPin("");
+})();
+</script>
+</body>
+</html>
