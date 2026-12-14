@@ -143,4 +143,4 @@ python3 proxy.py
 
 ## License
 
-Add a license before sharing the project publicly.
+This project is licensed under the [MIT License](LICENSE).
