@@ -21,3 +21,4 @@ No.,Qty,Designator,Description,Value,Footprint,Manufacturer,Manufacturer Part,Su
 20,1,U2,14-pin 2.54 mm socket for the display,PM254-1-14-Z-8.5,HDR-TH 14P,HCTL,PM254-1-14-Z-8.5,LCSC,C2897377,Display connector
 21,1,U3,"Li-ion charger and 5 V boost, USB-C input",IP5306,ESOP-8,INJOINIC,IP5306,LCSC,C181692,Charger / boost
 22,1,USB2,"USB Type-C receptacle, 6-pin",TYPE-C 6P,TYPE-C-SMD 6P,SHOU HAN,TYPE-C 6P,LCSC,C456012,
+23,1,Enclosure,3D-printed enclosure and collapsible kickstand (PETG),PETG,3D-printed part,Generic,,,,1 spool PETG filament
