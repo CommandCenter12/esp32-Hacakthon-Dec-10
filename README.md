@@ -83,13 +83,13 @@ I wanted a small desk and pocket screen that shows market moves, news, weather, 
 | 1 | 1 | U1 | ESP32-S3 DevKitC-1 N16R8 | Using N16R8 instead of N8R8 |
 | 2 | 1 | Display | 4.0-inch ST7796S SPI TFT display | Already owned |
 | 3 | 1 | BAT1 | 3.7 V 2000mAh LiPo battery + shipping | 1 battery on AliExpress ($10.56 total) |
-| 4 | 1 | LED1 | Adafruit #1655 5050 RGB LED pack | Hand-soldered instead of LCSC C114586 |
+| 4 | 1 | LED1 | WS2812B 5050 RGB LED (AliExpress, $7.93, free shipping) | Replaced $6 LED; hand-soldered instead of LCSC C114586 (100-pack option) |
 | 5 | 1 | U2 | 14-pin 2.54 mm display socket | Not assembled by JLCPCB, hand-soldered |
 | 6 | 1 | SW1 | Power slide switch | Not assembled by JLCPCB, hand-soldered |
 | 7 | 1 | PCB | Custom PCB ($41.64 + $31.20 shipping) | $72.84 before coupons |
 | 8 | 1 | Enclosure | PETG filament (1 spool) + .f3d / .step / .stl | 3D printed case and kickstand |
 | 9 | 1 | Hardware | M3 screws and standoffs | 4x M3x25 case, 2x M3x16 kickstand, M3x10 standoffs |
-
+| 10 | 1 | Filament (Black) | Black filament spool + .f3d / .step / .stl ($[PRICE]) | 3D printed case and kickstand; verify total stays <= $125.00 |
 ## Pinout
 
 | Function | ESP32-S3 Pin | Notes |
