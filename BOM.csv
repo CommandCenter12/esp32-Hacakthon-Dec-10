@@ -1,24 +1,28 @@
-No.,Qty,Designator,Description,Value,Footprint,Manufacturer,Manufacturer Part,Supplier,Supplier Part,Notes
-1,1,U1,ESP32-S3 DevKitC-1 development board (plugs into the PCB),ESP32-S3-DEVKITC-1-N8R8,DevKitC-1 module,Espressif,ESP32-S3-DEVKITC-1-N8R8,,,"Order the N8R8 version (8 MB flash + 8 MB PSRAM). The schematic label says N8, but the firmware is built for OPI PSRAM."
-2,1,Display (plugs into U2),"4.0"" 480x320 SPI TFT display, ST7796S controller, XPT2046 touch, 14-pin header","4.0"" ST7796S",14-pin SPI module,Generic,,,,Pin order must match U2: VCC GND CS RESET DC SDI SCK LED SDO T_CLK T_CS T_DIN T_DO T_IRQ. Check your module before ordering.
-3,1,BAT1 (plugs into CN1),Single-cell 3.7 V Li-ion / LiPo battery with JST PH 2.0 2-pin plug,3.7 V LiPo,JST PH 2.0 2-pin,Generic,,,,"Pin 1 = BAT+, pin 2 = GND (matches CN1). Check polarity before plugging in. Capacity sets runtime, e.g. 2000 mAh."
-4,2,"C1,C2",Ceramic capacitor 10uF,10uF,C0805,SAMSUNG,CL21A106KAYNNNE,LCSC,C15850,
-5,2,"C3,C4",Ceramic capacitor 22uF,22uF,C0805,SAMSUNG,CL21A226MAQNNNE,LCSC,C45783,
-6,2,"C5,C6",Ceramic capacitor 100nF,100nF,C0805,YAGEO,CC0805KRX7R9BB104,LCSC,C49678,
-7,1,CN1,"Battery connector, 2-pin SMD",XY-S2B-PH-SM4-TB,CONN-SMD_S2B-PH-SM4,XYECONN,XY-S2B-PH-SM4-TB,LCSC,C54582899,
-8,1,D1,Schottky diode 3 A 40 V,SS34,SMA,MDD,SS34,LCSC,C8678,
-9,1,D2,TVS diode 5 V,SMF5.0A,SOD-123,DOWO,SMF5.0A,LCSC,C284108,USB protection
-10,1,F1,Resettable fuse 0.75 A,SMD1206P075TF,1206,RUILON,SMD1206P075TF,LCSC,C20987,
-11,1,L1,Power inductor 1 uH,1uH,6045,Sunlord,SWPA6045S1R0NT,LCSC,C96955,Charger inductor for U3
-12,1,LED1,WS2812B RGB addressable LED,WS2812B-B/W,5050 4-pin,Worldsemi,WS2812B-B/W,LCSC,C114586,Status LED
-13,1,Q1,P-channel MOSFET,AO3401A,SOT-23,AOS,AO3401A,LCSC,C15127,Backlight switch
-14,2,"R1,R2",Resistor 5.1 kOhm,5.1kOhm,0805,UNI-ROYAL,0805W8F5101T5E,LCSC,C27834,USB-C CC pull-downs
-15,1,R3,Resistor 1 kOhm,1kOhm,0805,UNI-ROYAL,0805W8F1001T5E,LCSC,C17513,Backlight gate resistor
-16,1,R4,Resistor 10 kOhm,10kOhm,0805,UNI-ROYAL,0805W8F1002T5E,LCSC,C17414,
-17,4,"R5,R6,R7,R8",Resistor 100 kOhm,100kOhm,0805,UNI-ROYAL,0805W8F1003T5E,LCSC,C149504,Battery and USB voltage dividers (ratio 2:1)
-18,1,SW1,"Slide switch, power",MSK12C02,SW-TH,SHOU HAN,MSK12C02,LCSC,C431540,Power on/off
-19,2,"SW2,SW3",Tactile switch 5.1 mm,TS-1187A-B-A-B,SMD 4P,XKB,TS-1187A-B-A-B,LCSC,C318884,"SW2 = lock/wake button, SW3 = power key"
-20,1,U2,14-pin 2.54 mm socket for the display,PM254-1-14-Z-8.5,HDR-TH 14P,HCTL,PM254-1-14-Z-8.5,LCSC,C2897377,Display connector
-21,1,U3,"Li-ion charger and 5 V boost, USB-C input",IP5306,ESOP-8,INJOINIC,IP5306,LCSC,C181692,Charger / boost
-22,1,USB2,"USB Type-C receptacle, 6-pin",TYPE-C 6P,TYPE-C-SMD 6P,SHOU HAN,TYPE-C 6P,LCSC,C456012,
-23,1,Enclosure,3D-printed enclosure and collapsible kickstand (PETG),PETG,3D-printed part,Generic,,,,1 spool PETG filament
+No.,Qty,Designator,Description,Value,Footprint,Manufacturer,Manufacturer Part,Supplier,Supplier Part,Unit Price,Total Price,Link,Notes
+1,1,U1,3-Pack ESP32-S3 DevKitC-1 N16R8 development boards (1 for build + 2 spares),ESP32-S3-DEVKITC-1-N16R8,DevKitC-1 module,Hosyond,ESP32-S3-N16R8,Amazon,B0D472,19.99,19.99,https://www.amazon.com/s?k=Hosyond+3Pack+ESP32-S3+N16R8,3-pack of ESP32-S3 boards (2 extras just in case)
+2,1,Display (plugs into U2),"4.0"" 480x320 SPI TFT display, ST7796S controller, XPT2046 touch, 14-pin header","4.0"" ST7796S",14-pin SPI module,Generic,,AliExpress,,12.50,12.50,https://www.aliexpress.com/w/wholesale-4.0-ST7796S-SPI-TFT-touch.html,Pin order must match U2: VCC GND CS RESET DC SDI SCK LED SDO T_CLK T_CS T_DIN T_DO T_IRQ
+3,1,BAT1 (plugs into CN1),2-Pack 3.7 V 2000mAh LiPo battery with JST PH 2.0 2-pin plug (1 for build + 1 spare),3.7 V 2000mAh LiPo,JST PH 2.0 2-pin,KIPNO,103450,AliExpress,,12.80,12.80,https://www.aliexpress.com/w/wholesale-103450-3.7V-2000mAh-PH-2.0.html,"Includes 2 batteries ($4.79 + $8.01 shipping). Pin 1 = BAT+, pin 2 = GND"
+4,2,"C1,C2",Ceramic capacitor 10uF,10uF,C0805,SAMSUNG,CL21A106KAYNNNE,LCSC,C15850,0.03,0.06,https://www.lcsc.com/product-detail/C15850.html,
+5,2,"C3,C4",Ceramic capacitor 22uF,22uF,C0805,SAMSUNG,CL21A226MAQNNNE,LCSC,C45783,0.05,0.10,https://www.lcsc.com/product-detail/C45783.html,
+6,2,"C5,C6",Ceramic capacitor 100nF,100nF,C0805,YAGEO,CC0805KRX7R9BB104,LCSC,C49678,0.01,0.02,https://www.lcsc.com/product-detail/C49678.html,
+7,1,CN1,"Battery connector, 2-pin SMD",XY-S2B-PH-SM4-TB,CONN-SMD_S2B-PH-SM4,XYECONN,XY-S2B-PH-SM4-TB,LCSC,C54582899,0.08,0.08,https://www.lcsc.com/product-detail/C54582899.html,
+8,1,D1,Schottky diode 3 A 40 V,SS34,SMA,MDD,SS34,LCSC,C8678,0.05,0.05,https://www.lcsc.com/product-detail/C8678.html,
+9,1,D2,TVS diode 5 V,SMF5.0A,SOD-123,DOWO,SMF5.0A,LCSC,C284108,0.04,0.04,https://www.lcsc.com/product-detail/C284108.html,USB protection
+10,1,F1,Resettable fuse 0.75 A,SMD1206P075TF,1206,RUILON,SMD1206P075TF,LCSC,C20987,0.06,0.06,https://www.lcsc.com/product-detail/C20987.html,
+11,1,L1,Power inductor 1 uH,1uH,6045,Sunlord,SWPA6045S1R0NT,LCSC,C96955,0.14,0.14,https://www.lcsc.com/product-detail/C96955.html,Charger inductor for U3
+12,1,LED1,WS2812B RGB addressable LED,WS2812B-B/W,5050 4-pin,Worldsemi,WS2812B-B/W,LCSC,C114586,0.11,0.11,https://www.lcsc.com/product-detail/C114586.html,Status LED
+13,1,Q1,P-channel MOSFET,AO3401A,SOT-23,AOS,AO3401A,LCSC,C15127,0.05,0.05,https://www.lcsc.com/product-detail/C15127.html,Backlight switch
+14,2,"R1,R2",Resistor 5.1 kOhm,5.1kOhm,0805,UNI-ROYAL,0805W8F5101T5E,LCSC,C27834,0.01,0.02,https://www.lcsc.com/product-detail/C27834.html,USB-C CC pull-downs
+15,1,R3,Resistor 1 kOhm,1kOhm,0805,UNI-ROYAL,0805W8F1001T5E,LCSC,C17513,0.01,0.01,https://www.lcsc.com/product-detail/C17513.html,Backlight gate resistor
+16,1,R4,Resistor 10 kOhm,10kOhm,0805,UNI-ROYAL,0805W8F1002T5E,LCSC,C17414,0.01,0.01,https://www.lcsc.com/product-detail/C17414.html,
+17,4,"R5,R6,R7,R8",Resistor 100 kOhm,100kOhm,0805,UNI-ROYAL,0805W8F1003T5E,LCSC,C149504,0.01,0.04,https://www.lcsc.com/product-detail/C149504.html,Battery and USB voltage dividers (ratio 2:1)
+18,1,SW1,"Slide switch, power",MSK12C02,SW-TH,SHOU HAN,MSK12C02,LCSC,C431540,0.06,0.06,https://www.lcsc.com/product-detail/C431540.html,Power on/off
+19,2,"SW2,SW3",Tactile switch 5.1 mm,TS-1187A-B-A-B,SMD 4P,XKB,TS-1187A-B-A-B,LCSC,C318884,0.04,0.08,https://www.lcsc.com/product-detail/C318884.html,"SW2 = lock/wake button, SW3 = power key"
+20,1,U2,14-pin 2.54 mm socket for the display,PM254-1-14-Z-8.5,HDR-TH 14P,HCTL,PM254-1-14-Z-8.5,LCSC,C2897377,0.12,0.12,https://www.lcsc.com/product-detail/C2897377.html,Display connector
+21,1,U3,"Li-ion charger and 5 V boost, USB-C input",IP5306,ESOP-8,INJOINIC,IP5306,LCSC,C181692,0.28,0.28,https://www.lcsc.com/product-detail/C181692.html,Charger / boost
+22,1,USB2,"USB Type-C receptacle, 6-pin",TYPE-C 6P,TYPE-C-SMD 6P,SHOU HAN,TYPE-C 6P,LCSC,C456012,0.13,0.13,https://www.lcsc.com/product-detail/C456012.html,
+23,1,Enclosure,ELEGOO PETG 3D printer filament 1.75mm 1kg spool,PETG,3D-printed part,ELEGOO,PETG-1KG-BLK,Amazon,,11.69,11.69,https://www.amazon.com/s?k=ELEGOO+PETG+3D+Printer+Filament+1.75mm+Black+1KG,1 spool for printing the enclosure and kickstand
+24,1,Hardware,M2.5 Hex Standoff Spacers Nuts Screws Kit (160 pcs),M2.5,Mechanical,DANA FRED,,Amazon,,8.99,8.99,https://www.amazon.com/s?k=M2.5+Hex+Standoff+Spacers+Nuts+Screws+Kit+160,Mounting PCB and case
+25,1,Headers,10pcs 1x40P Single Row Female Pin 2.54mm Headers,2.54mm Female,Header,HiLetgo,,Amazon,,5.99,5.99,https://www.amazon.com/s?k=HiLetgo+10pcs+1x40P+Single+Row+Female+Pin+2.54mm,Sockets for ESP32-S3 DevKitC-1
+26,1,PCB,Custom 2-layer PCB fabrication (5 boards),FR-4,PCB,JLCPCB,,JLCPCB,,5.00,5.00,https://cart.jlcpcb.com/quote,Fabrication from Hardware/Gerber_PCB1_2026-12-10.zip
+,,,Total,,,,,,,,78.42,,
