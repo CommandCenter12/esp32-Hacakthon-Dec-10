@@ -63,6 +63,12 @@ It runs on a custom carrier PCB with an ESP32-S3, a LiPo charger (IP5306), a WS2
 | --- | --- |
 | ![SMD side](Hardware/pcb-smd-side.png) | ![Other side](Hardware/pcb-other-side.png) |
 
+- **Enclosure:** Custom case designed in Autodesk Fusion, featuring a collapsible kickstand on the back and cutouts for the screen, ports, and buttons (printed in PETG)[cite: 3, 4].
+
+| Enclosure front | Side profile & ports | Back with collapsible kickstand |
+| --- | --- | --- |
+| <img width="770" height="509" alt="Screenshot 2026-12-14 at 6 46 16 PM" src="https://github.com/user-attachments/assets/c5e499af-d253-4667-9464-0d9019173e88" /> | <img width="354" height="162" alt="Screenshot 2026-12-14 at 6 47 21 PM" src="https://github.com/user-attachments/assets/b0adeccc-08b8-4348-8e94-30bde37184d9" /> | <img width="328" height="195" alt="Screenshot 2026-12-14 at 6 47 40 PM" src="https://github.com/user-attachments/assets/32191405-ff13-4897-9faa-93551e9b7e9d" /> |
+
 ## Pinout
 
 | Function | ESP32-S3 Pin | Notes |
@@ -126,20 +132,8 @@ export ANTHROPIC_API_KEY=your_claude_api_key
 python3 proxy.py
 ```
 
-- `FINNHUB_KEY` is optional. Without it, stock summaries say that no headlines are available.
-- `ANTHROPIC_API_KEY` is optional. Without it, summaries show raw headlines, and Ask AI says it is not set up.
-- **Calendar:** on a Mac, the proxy reads today's events from the Calendar app. On other systems, copy `calendar.example.json` to `calendar.json` and edit it, or set `CALENDAR_SOURCE=file`.
-- Check that it works: open `http://YOUR_COMPUTER_IP:8080/health` in a browser. It should show `ok`.
-- The device must be able to reach the computer. Allow Python through the firewall if macOS asks.
 
 ---
-
-## Security and privacy
-
-- **Keys and personal data** live only in `firmware/secrets.h`, `proxy/calendar.json` and environment variables. All three are git-ignored. Never commit them.
-- **The device never places trades.** Approving a trade records your decision only.
-- **The proxy is plain HTTP on your home network.** Do not forward its port to the internet.
-- This project is a hobby and demo device. It is **not investment advice**.
 
 ## License
 
