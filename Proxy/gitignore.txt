@@ -1,0 +1,8 @@
+# Personal settings and keys: never commit these
+firmware/secrets.h
+proxy/calendar.json
+proxy/.env
+
+# OS and editor junk
+.DS_Store
+*.bak
