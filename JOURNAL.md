@@ -3,11 +3,11 @@ title: "ESP32 Ticker"
 github: "https://github.com/CommandCenter12/esp32-Hacakthon-Dec-10"
 description: "Ticker is a small handheld screen that shows live info like stock prices, weather, or notifications. It has a 4\" touchscreen and a built-in battery, connects to Wi-Fi, and charges over USB-C like a phone. The \"brain\" is an ESP32-S3 that plugs into the board, so it's easy to swap or reprogram. Was designed in EasyEDA"
 created_at: "2026-12-14"
-total_time: "5h"
+total_time: "14h"
 ---
 
 # December 14, 2026: Built an ESP32 stock ticker
-<!-- fabricate:entry 6283 -->
+<!-- fabricate:entry 6285 -->
 
 I built Ticker, a small handheld device with a 4.0-inch touchscreen that tracks stocks and daily info. It runs on an ESP32-S3 and a custom PCB I designed in EasyEDA. The board handles battery charging over USB-C, power buttons, a status LED, and a screen backlight switch.
 
@@ -21,4 +21,4 @@ For the software, I wrote Arduino code for a 6-digit PIN lock screen, a home men
 ![](https://fabricate.hackclub-assets.com/81e90e23755bcdf6ba9a578ae632b268b3787d3971c06b56f281fa7aea0e1e75/image-png/Screenshot%202026-12-14%20at%207.07.37%E2%80%AFPM.png)
 ![](https://fabricate.hackclub-assets.com/a19812d9c5e57b6f3828bff6bfb8403eb55f83ec66f279a2f93d560044a5f8f8/image-png/Screenshot%202026-12-14%20at%207.07.45%E2%80%AFPM.png)
 
-**Total time spent: 5h**
+**Total time spent: 14h**
