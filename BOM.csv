@@ -22,8 +22,8 @@ No.,Qty,Designator,Description,Value,Footprint,Manufacturer,Manufacturer Part,Su
 21,1,USB2,"USB Type-C receptacle, 6-pin",TYPE-C 6P,TYPE-C-SMD 6P,SHOU HAN,TYPE-C 6P,LCSC,C456012,0.13,0.00,https://www.lcsc.com/product-detail/C456012.html,Assembled by JLCPCB (in row 22)
 22,1,PCB + PCBA,"Custom 2-layer PCB (5 boards) + Economic assembly (2 boards, bottom side)",FR-4 HASL,PCB,JLCPCB,,JLCPCB,,29.71,29.71,https://jlcpcb.com,$41.64 minus $10.00 coupon minus $1.93 JLCONE discount
 23,1,Shipping,JLCPCB shipping (FedEx Express),,,,,JLCPCB,,31.20,31.20,https://jlcpcb.com,JLCPCB grand total $60.91
-24,1,SW1,"Slide switch, power (hand-soldered, not assembled by JLCPCB)",MSK12C02,SW-TH,SHOU HAN,MSK12C02,LCSC,C431540,0.06,0.00,https://www.lcsc.com/product-detail/C431540.html,Not in the JLCPCB order
+24,1,SW1,"Slide switch, power, MSK12C02 7-pin SMD (20 pcs)",MSK12C02,SW-TH,Generic (HX),MSK12C02-BB,Amazon,B0HSHZ692K,6.00,6.00,https://www.amazon.com/dp/B0HSHZ692K,Hand-soldered; free shipping (Prime)
 25,1,U2 + U1 sockets,"Female pin headers 1x40, 2.54 mm (cut to 14 pins for U2, 2x22 for the ESP32)",2.54mm female,Header,HiLetgo,,Amazon,,5.99,5.99,https://www.amazon.com/s?k=HiLetgo+10pcs+1x40P+Single+Row+Female+Pin+2.54mm,U2 hand-soldered; free shipping (Prime)
 26,1,Enclosure,ELEGOO PETG filament 1.75 mm 1 kg black,PETG,3D-printed part,ELEGOO,PETG-1KG-BLK,Amazon,,11.69,11.69,https://www.amazon.com/s?k=ELEGOO+PETG+3D+Printer+Filament+1.75mm+Black+1KG,Case and kickstand; free shipping (Prime)
 27,1,Hardware,Brass standoff kit (160 pcs),M2.5,Mechanical,DANA FRED,,Amazon,,8.99,8.99,https://www.amazon.com/s?k=DANA+FRED+M2.5+Hex+Standoff+Spacers+Nuts+Screws+Kit+160,Free shipping (Prime)
-,,,Total,,,,,,,,116.06,,All parts and shipping
+,,,Total,,,,,,,,122.06,,All parts and shipping
