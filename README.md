@@ -55,7 +55,7 @@ It runs on a custom carrier PCB with an ESP32-S3, a LiPo charger (IP5306), a WS2
 - **Inputs:** SW1 power slide switch, SW3 power key, SW2 lock/wake button.
 - **Output:** WS2812B status LED.
 
-- <img width="2362" height="1672" alt="SCH_Schematic1_1-P1_2026-12-14 (1)" src="https://github.com/user-attachments/assets/01ae60f1-a100-4376-86b5-a368bf6f4da1" />
+- ![Ticker Schematic](Hardware/schematic.png)
 
 - Gerbers (order this file at JLCPCB or any PCB house): [`Hardware/Gerber_PCB1_2026-12-10.zip`](Hardware/Gerber_PCB1_2026-12-10.zip)
 - Bill of materials: [`BOM.csv`](BOM.csv). It lists the 27 PCB parts (LCSC part numbers) and the 3 parts you buy separately (DevKit, display, battery).
